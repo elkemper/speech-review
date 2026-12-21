@@ -415,6 +415,12 @@ export interface ExportRequest {
   exportSettings: ExportSettings
 }
 
+export interface TranscriptExportRequest {
+  fileName: string
+  transcript: Transcript
+  withTimestamps: boolean
+}
+
 export interface VideoExportRequest {
   projectId: string
   projectName: string

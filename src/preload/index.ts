@@ -22,6 +22,7 @@ import type {
   TranscribePartial,
   TranscribeProgress,
   TranscribeRequest,
+  TranscriptExportRequest,
   VideoExportProgress,
   VideoExportRequest
 } from '@shared/types'
@@ -85,6 +86,8 @@ const api: AppApi = {
 
   exportProject: (input: ExportRequest): Promise<string | null> =>
     ipcRenderer.invoke(IPC.exportProject, input),
+  exportTranscript: (input: TranscriptExportRequest): Promise<string | null> =>
+    ipcRenderer.invoke(IPC.exportTranscript, input),
   exportVideo: (input: VideoExportRequest): Promise<string | null> =>
     ipcRenderer.invoke(IPC.exportVideo, input),
   cancelVideoExport: (): Promise<void> => ipcRenderer.invoke(IPC.exportVideoCancel),

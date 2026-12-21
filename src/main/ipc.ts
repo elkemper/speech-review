@@ -13,6 +13,7 @@ import type {
   ModelId,
   Settings,
   TranscribeRequest,
+  TranscriptExportRequest,
   VideoExportRequest
 } from '@shared/types'
 import { engineBinary, ffmpegBinary } from './paths'
@@ -33,7 +34,7 @@ import {
   loadProject,
   saveProject
 } from './projects'
-import { exportProject } from './export'
+import { exportProject, exportTranscript } from './export'
 import { cancelVideoExport, exportVideo } from './videoExport'
 import { loadSettings, saveSettings } from './settings'
 import { currentUiLanguage } from './uiLanguage'
@@ -229,6 +230,10 @@ export function registerIpc(dependencies: IpcDependencies): TranscriptionManager
 
   ipcMain.handle(IPC.exportProject, async (_event, request: ExportRequest) => {
     return exportProject(getWindow(), request)
+  })
+
+  ipcMain.handle(IPC.exportTranscript, async (_event, request: TranscriptExportRequest) => {
+    return exportTranscript(getWindow(), request)
   })
 
   ipcMain.handle(IPC.exportVideo, async (_event, request: VideoExportRequest) => {

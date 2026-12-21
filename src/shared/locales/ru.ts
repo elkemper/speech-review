@@ -402,8 +402,6 @@ export const ru = {
     'Границы дефекта задаёт детекция или метка; редактируются столбцы выреза.',
 
   // Transcript
-  'transcript.copied': 'Транскрипт скопирован',
-  'transcript.copyFailed': 'Не удалось скопировать текст',
   'transcript.dismissedSuffix': ' · удалён',
   'transcript.confirmedSuffix': ' · подтверждено',
   'transcript.skippedHint': 'пропускается в режиме быстрого просмотра',
@@ -417,10 +415,22 @@ export const ru = {
   'transcript.onlyDefects': 'только с дефектами',
   'transcript.follow': 'Следовать',
   'transcript.free': 'Свободно',
-  'transcript.copy': 'Копировать',
   'transcript.emptyNoDefects': 'В этой записи не найдено дефектов по текущим правилам.',
   'transcript.emptyNoSpeech': 'Речь не распознана. Проверьте, что в файле есть аудиодорожка.',
   'transcript.sentencePause': '⏸ {value} с · пауза после фразы',
+  'transcript.searchPlaceholder': 'Поиск по транскрипту…',
+  'transcript.searchCount': '{current} из {total}',
+  'transcript.searchNoMatches': 'нет совпадений',
+  'transcript.searchPrev': 'Предыдущее совпадение (Shift+Enter)',
+  'transcript.searchNext': 'Следующее совпадение (Enter)',
+  'transcript.export': 'Выгрузить',
+  'transcript.exportTitle': 'Выгрузить транскрипт',
+  'transcript.exportName': 'Название файла',
+  'transcript.exportWithTimestamps': 'Выгрузить с тайм-кодами',
+  'transcript.defaultName': 'транскрипт',
+  'transcript.exported': 'Транскрипт экспортирован: {path}',
+  'transcript.searchOpen': 'Поиск по транскрипту (Ctrl/⌘+F)',
+  'transcript.searchClose': 'Закрыть поиск',
 
   // Player
   'player.codecError':
@@ -585,6 +595,7 @@ export const ru = {
   'dialog.mediaFilter': 'Видео и аудио',
   'dialog.allFiles': 'Все файлы',
   'dialog.exportDefects': 'Экспорт дефектов',
+  'dialog.exportTranscript': 'Экспорт транскрипта',
   'dialog.exportVideo': 'Экспорт видео',
   'error.notAFile': 'Это не файл',
   'error.unsupportedMedia': 'Поддерживаются видео и аудио: MP4, MOV, WebM, MKV, MP3, WAV, M4A, OGG',

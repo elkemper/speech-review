@@ -43,7 +43,7 @@ only the area it is working on.
 | [`04a-waveform-selection.md`](spec/04a-waveform-selection.md) | 17 detail | Exact time selection + manual marks; pause tokens deferred |
 | [`04b-word-underlays.md`](spec/04b-word-underlays.md) | 41 | Colored word underlays in both timelines |
 | [`04c-waveform-contrast.md`](spec/04c-waveform-contrast.md) | 42 | Readable waveform across a wide dynamic range |
-| [`05-transcript.md`](spec/05-transcript.md) | 18–24 | Seeking, sync, follow, pause rows, skipping style, partials |
+| [`05-transcript.md`](spec/05-transcript.md) | 18–24, 57 | Seeking, sync, follow, pause rows, skipping style, partials, search/export |
 | [`06-playback.md`](spec/06-playback.md) | 25–30 | Skip rules, padding, listen, robustness, clean playback, bookmarks |
 | [`06a-clean-playback.md`](spec/06a-clean-playback.md) | 29 detail | Playback without marked places |
 | [`07-layout-history-visual.md`](spec/07-layout-history-visual.md) | 31–34, 47 | Panels, undo/redo, visual direction, dark theme, settings history |

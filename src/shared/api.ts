@@ -20,6 +20,7 @@ import type {
   TranscribePartial,
   TranscribeProgress,
   TranscribeRequest,
+  TranscriptExportRequest,
   VideoExportProgress,
   VideoExportRequest
 } from './types'
@@ -59,6 +60,7 @@ export interface AppApi {
   onMenuAction(callback: (action: string) => void): () => void
 
   exportProject(input: ExportRequest): Promise<string | null>
+  exportTranscript(input: TranscriptExportRequest): Promise<string | null>
   exportVideo(input: VideoExportRequest): Promise<string | null>
   cancelVideoExport(): Promise<void>
   onVideoExportProgress(callback: (progress: VideoExportProgress) => void): () => void

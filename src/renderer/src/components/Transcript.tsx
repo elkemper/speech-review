@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { formatTimecode } from '@shared/format'
 import { endsSentence, findActiveWord, findSegmentIndexForWord } from '@shared/transcript'
+import { searchTranscript } from '@shared/transcriptSearch'
 import { matchesDefectFilter } from '@shared/defects'
 import type { DefectCandidate } from '@shared/defects'
 import type { Defect, Segment } from '@shared/types'
@@ -12,8 +13,25 @@ import { seekTo } from '../player'
 import { rangeForSelection, defectIdsForSelection } from '../selection'
 import { buildSkipIntervals, cutRangeFor } from '../skip'
 import { useApp } from '../store'
+import TranscriptExportDialog from './TranscriptExportDialog'
 
 const GAP_ROW_MIN_SEC = 2.5
+const SEARCH_DEBOUNCE_MS = 200
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <circle cx="6.8" cy="6.8" r="4.3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M10 10l3.5 3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
 
 type Row =
   | { kind: 'segment'; segment: Segment }
@@ -45,7 +63,13 @@ export default function Transcript({
   const lang = useUiLanguage()
 
   const [onlyDefects, setOnlyDefects] = useState(false)
+  const [showSearch, setShowSearch] = useState(false)
+  const [showExport, setShowExport] = useState(false)
+  const [queryInput, setQueryInput] = useState('')
+  const [query, setQuery] = useState('')
+  const [matchIndex, setMatchIndex] = useState(0)
   const parentRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const dragRef = useRef<{ anchorId: number; moved: boolean } | null>(null)
   const suppressClickRef = useRef(false)
 
@@ -204,12 +228,87 @@ export default function Transcript({
     virtualizer.scrollToIndex(activeRowIndex, { align: 'center' })
   }, [activeRowIndex, follow, virtualizer])
 
-  const copy = (): void => {
-    if (!transcript) return
-    void navigator.clipboard
-      .writeText(transcript.text)
-      .then(() => notify(t('transcript.copied'), 'success'))
-      .catch(() => notify(t('transcript.copyFailed'), 'error'))
+  useEffect(() => {
+    if (!showSearch) return
+    const timer = window.setTimeout(() => {
+      setQuery(queryInput)
+      setMatchIndex(0)
+    }, SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [queryInput, showSearch])
+
+  const searchResult = useMemo(
+    () => searchTranscript(visibleSegments, words, query),
+    [visibleSegments, words, query]
+  )
+  const matchCount = searchResult.length
+  const currentMatchIndex = matchCount > 0 ? Math.min(matchIndex, matchCount - 1) : -1
+  const currentMatch = currentMatchIndex >= 0 ? searchResult[currentMatchIndex] : null
+  const matchedWordIds = useMemo(
+    () => new Set(searchResult.flatMap((match) => match.wordIds)),
+    [searchResult]
+  )
+  const currentMatchWordIds = useMemo(
+    () => new Set(currentMatch?.wordIds ?? []),
+    [currentMatch]
+  )
+
+  useEffect(() => {
+    if (!currentMatch) return
+    const rowIndex = rows.findIndex(
+      (row) => row.kind === 'segment' && row.segment.id === currentMatch.segmentId
+    )
+    if (rowIndex >= 0) virtualizer.scrollToIndex(rowIndex, { align: 'center' })
+  }, [currentMatch, rows, virtualizer])
+
+  useEffect(() => {
+    if (!showSearch) return
+    searchRef.current?.focus()
+    searchRef.current?.select()
+  }, [showSearch])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return
+      if (event.code !== 'KeyF' && event.key.toLowerCase() !== 'f') return
+      const state = useApp.getState()
+      if (state.showSettings || state.showHistory || showExport) return
+      event.preventDefault()
+      if (showSearch) {
+        searchRef.current?.focus()
+        searchRef.current?.select()
+      } else {
+        setShowSearch(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showExport, showSearch])
+
+  const changeQuery = (value: string): void => {
+    setQueryInput(value)
+    setFollow(false)
+  }
+
+  const closeSearch = (): void => {
+    setShowSearch(false)
+    setQueryInput('')
+    setQuery('')
+    setMatchIndex(0)
+  }
+
+  const toggleSearch = (): void => {
+    if (showSearch) closeSearch()
+    else setShowSearch(true)
+  }
+
+  const navigateMatch = (direction: 1 | -1): void => {
+    if (matchCount === 0) return
+    setFollow(false)
+    setMatchIndex((current) => {
+      const base = Math.min(current, matchCount - 1)
+      return (base + direction + matchCount) % matchCount
+    })
   }
 
   const renderWord = (wordId: number) => {
@@ -245,6 +344,8 @@ export default function Transcript({
     if (isSelected) classes.push('selected')
     if (isFocus && selection && selection.anchorId !== selection.focusId) classes.push('focus')
     if (skipped) classes.push('skipped')
+    if (matchedWordIds.has(word.id)) classes.push('search-match')
+    if (currentMatchWordIds.has(word.id)) classes.push('search-current')
 
     const titleLines: string[] =
       list.length > 0
@@ -441,11 +542,80 @@ export default function Transcript({
           />
           {t('transcript.onlyDefects')}
         </label>
+        {showSearch ? (
+          <div className="transcript-search">
+            <input
+              ref={searchRef}
+              className="transcript-search-input"
+              type="text"
+              value={queryInput}
+              placeholder={t('transcript.searchPlaceholder')}
+              aria-label={t('transcript.searchPlaceholder')}
+              onChange={(event) => changeQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  navigateMatch(event.shiftKey ? -1 : 1)
+                } else if (event.key === 'Escape') {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  closeSearch()
+                }
+              }}
+            />
+            {query.trim() !== '' ? (
+              <span className="transcript-search-count">
+                {matchCount > 0
+                  ? t('transcript.searchCount', {
+                      current: currentMatchIndex + 1,
+                      total: matchCount
+                    })
+                  : t('transcript.searchNoMatches')}
+              </span>
+            ) : null}
+            <button
+              className="btn ghost small transcript-search-btn"
+              onClick={() => navigateMatch(-1)}
+              disabled={matchCount === 0}
+              title={t('transcript.searchPrev')}
+              aria-label={t('transcript.searchPrev')}
+            >
+              ‹
+            </button>
+            <button
+              className="btn ghost small transcript-search-btn"
+              onClick={() => navigateMatch(1)}
+              disabled={matchCount === 0}
+              title={t('transcript.searchNext')}
+              aria-label={t('transcript.searchNext')}
+            >
+              ›
+            </button>
+            <button
+              className="btn ghost small transcript-search-btn"
+              onClick={closeSearch}
+              title={t('transcript.searchClose')}
+              aria-label={t('transcript.searchClose')}
+            >
+              ×
+            </button>
+          </div>
+        ) : null}
+        <button
+          type="button"
+          className={`btn ghost small transcript-search-toggle ${showSearch ? 'active' : ''}`}
+          onClick={toggleSearch}
+          title={t('transcript.searchOpen')}
+          aria-label={t('transcript.searchOpen')}
+        >
+          <SearchIcon />
+        </button>
         <button className={`btn ghost small ${follow ? 'active' : ''}`} onClick={() => setFollow(!follow)}>
           {follow ? t('transcript.follow') : t('transcript.free')}
         </button>
-        <button className="btn ghost small" onClick={copy}>
-          {t('transcript.copy')}
+        <button className="btn ghost small" onClick={() => setShowExport(true)}>
+          {t('transcript.export')}
         </button>
       </div>
 
@@ -506,6 +676,7 @@ export default function Transcript({
           </div>
         </div>
       )}
+      {showExport ? <TranscriptExportDialog onClose={() => setShowExport(false)} /> : null}
     </section>
   )
 }

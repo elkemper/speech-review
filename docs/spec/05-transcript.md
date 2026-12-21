@@ -4,8 +4,12 @@
 [06 — Playback and skip](06-playback.md)
 
 **Files:** `src/renderer/src/components/Transcript.tsx`,
-`src/shared/transcript.ts`, `src/renderer/src/selection.ts`.
-**Tests:** `test/core.test.ts`, `test/selection.test.ts`.
+`src/shared/transcript.ts`, `src/shared/transcriptSearch.ts`,
+`src/shared/transcriptExport.ts`,
+`src/renderer/src/components/TranscriptExportDialog.tsx`,
+`src/renderer/src/selection.ts`, `src/main/export.ts`.
+**Tests:** `test/core.test.ts`, `test/selection.test.ts`,
+`test/transcriptTools.test.ts`.
 
 ## Stories
 
@@ -104,6 +108,37 @@ analyzed.
 - First partial resets automatic confirmation state (invariant 11).
 - "partial" badge stays until the final transcript.
 
+### Story 57 — Transcript search and text export
+
+**Status:** Done · **Priority:** P1
+
+As a user, I want to find words in the transcript and save it as plain text
+with or without timecodes, keeping the phrase breaks of the transcript view.
+
+- The search field is hidden by default and appears like a browser/VS Code
+  find bar: Ctrl/Cmd+F or the magnifier button immediately before «Следовать»
+  opens it and focuses the input; Escape, the close button or the magnifier
+  button closes it and clears the query.
+- Search matches within the visible phrases (respecting «только с дефектами»).
+  Matching is case-insensitive, ignores punctuation and treats ё as е; a single
+  token may match inside a word and several tokens match consecutive words of
+  one phrase. Matches never span a phrase boundary.
+- All matched words are highlighted, the current match is stronger, Enter /
+  Shift+Enter or the previous/next buttons wrap through matches and scroll
+  the phrase into view. Search state is UI-only and does not enter project
+  state or history.
+- The **«Выгрузить»** button replaces Copy and opens a small modal with a file
+  name input and a «Выгрузить с тайм-кодами» checkbox (off by default). The
+  default name is `<transcript>_<video file stem>` where `<transcript>` is the
+  localized word «транскрипт»/«transcript» and the video extension is dropped.
+- Submitting opens a save dialog and writes `.txt`. The file always keeps the
+  phrase segmentation and line breaks of the transcript view: one phrase per
+  line, with the same word spacing, one trailing newline.
+- With the checkbox on, each line starts with the phrase start in square
+  brackets (`[m:ss] `, or `[h:mm:ss] `), using `formatTimecode`; otherwise
+  lines contain only phrase text. Pause chips and gap rows are not exported.
+- Cancelling the modal or the save dialog writes nothing.
+
 ## Acceptance criteria
 
 ### Story 18
@@ -167,8 +202,28 @@ analyzed.
 - [ ] First partial resets automatic confirmation state.
 - [ ] Partial badge is visible until done.
 
+### Story 57
+
+- [ ] Search is case-insensitive, ignores punctuation and matches ё as е.
+- [ ] Partial-word and multi-word within-phrase matches work; matches do not
+      cross phrases.
+- [ ] The search field is hidden until Ctrl/Cmd+F or the magnifier button
+      before «Следовать»; Escape/close hides it and clears the query.
+- [ ] The toolbar shows match count; previous/next wrap, highlight the current
+      match and scroll its phrase into view.
+- [ ] Search respects «только с дефектами»; clearing restores normal view.
+- [ ] «Выгрузить» opens a small modal with the default file name
+      `<transcript>_<video stem>` and the timestamps checkbox unchecked.
+- [ ] Both export variants keep one phrase per line identical to the transcript
+      view segmentation.
+- [ ] With the checkbox on, each line gets its phrase start timecode; off, the
+      file has no timecodes.
+- [ ] The save dialog uses the entered name with `.txt`; cancel writes
+      nothing.
+
 ## Verification
 
 - `test/core.test.ts` covers active word and segments.
 - `test/selection.test.ts` covers selection-to-defect mapping.
+- `test/transcriptTools.test.ts` covers transcript search and text export.
 - Partial transcript behaviour needs a macOS run with a real job.

@@ -18,6 +18,7 @@ export const IPC = {
   modelsDelete: 'models:delete',
   modelsCheckUpdates: 'models:check-updates',
   exportProject: 'export:project',
+  exportTranscript: 'export:transcript',
   exportVideo: 'export:video',
   exportVideoCancel: 'export:video:cancel',
   tableOpen: 'table:open',

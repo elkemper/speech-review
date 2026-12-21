@@ -403,8 +403,6 @@ export const en: Record<MessageKey, string> = {
     'Defect bounds come from detection or the mark; the cut columns are editable.',
 
   // Transcript
-  'transcript.copied': 'Transcript copied',
-  'transcript.copyFailed': 'Could not copy the text',
   'transcript.dismissedSuffix': ' · deleted',
   'transcript.confirmedSuffix': ' · confirmed',
   'transcript.skippedHint': 'skipped in fast review mode',
@@ -418,10 +416,22 @@ export const en: Record<MessageKey, string> = {
   'transcript.onlyDefects': 'only with defects',
   'transcript.follow': 'Follow',
   'transcript.free': 'Free',
-  'transcript.copy': 'Copy',
   'transcript.emptyNoDefects': 'No defects were found in this recording with the current rules.',
   'transcript.emptyNoSpeech': 'No speech recognized. Check that the file has an audio track.',
   'transcript.sentencePause': '⏸ {value} s · pause after the sentence',
+  'transcript.searchPlaceholder': 'Search transcript…',
+  'transcript.searchCount': '{current} of {total}',
+  'transcript.searchNoMatches': 'no matches',
+  'transcript.searchPrev': 'Previous match (Shift+Enter)',
+  'transcript.searchNext': 'Next match (Enter)',
+  'transcript.export': 'Export',
+  'transcript.exportTitle': 'Export transcript',
+  'transcript.exportName': 'File name',
+  'transcript.exportWithTimestamps': 'Export with timestamps',
+  'transcript.defaultName': 'transcript',
+  'transcript.exported': 'Transcript exported: {path}',
+  'transcript.searchOpen': 'Search transcript (Ctrl/⌘+F)',
+  'transcript.searchClose': 'Close search',
 
   // Player
   'player.codecError':
@@ -586,6 +596,7 @@ export const en: Record<MessageKey, string> = {
   'dialog.mediaFilter': 'Video and audio',
   'dialog.allFiles': 'All files',
   'dialog.exportDefects': 'Export defects',
+  'dialog.exportTranscript': 'Export transcript',
   'dialog.exportVideo': 'Export video',
   'error.notAFile': 'This is not a file',
   'error.unsupportedMedia': 'Supported video and audio: MP4, MOV, WebM, MKV, MP3, WAV, M4A, OGG',
